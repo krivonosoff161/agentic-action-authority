@@ -1,26 +1,27 @@
-# Action Authority contributor contract
+# agentic-action-authority
 
-This repository owns exact-action approval, its public API and optional effect
-adapters. Harness owns its existing file writer and the broader test laboratory.
-Do not duplicate that writer here or claim arbitrary-tool containment.
+## Project
+Authority on proposed actions. This map describes the repository. It grants no permissions.
 
-Follow the operator's canonical global/Git contracts and resolve registered
-checkouts when those facilities are present. Work on a scoped task branch;
-preserve unknown changes. Product changes go through reviewed PRs and exact-head
-checks. Merge, publication and access-policy changes require owner authority.
+## Start Sequence
+Overview: `README.md`. Reference material: `docs/`.
 
-Keep real private keys, operator decisions, documents, runtime databases, raw
-model output and local research outside Git. Tests use disposable fixtures only.
-Retain Apache-2.0 attribution and upstream source provenance.
+## Project Boundaries
+Implementation: `src/`. Package metadata: `pyproject.toml`.
+The operator decides what private data may be used, which services may be contacted and what may be published.
 
-Core import must not require Harness or run I/O, network or a model. The optional
-Harness adapter must preserve exact file binding, one spent attempt, revoke
-ordering and recovery without delivery. An adapter is trusted host code, not
-agent-supplied code or an OS sandbox. Do not weaken uncertainty into success.
+## Change And Verification
+Local checks: `tests/`. CI definitions: `.github/workflows/`.
 
-Validate installed wheel bytes and run core and adapter checks on Windows and
-Linux. Preserve failed attempts. Record revision, commands, results and limits;
-assistant review is not independent human review. Keep live local SESSION/TASK
-out of the public package. Public docs must distinguish shipped and planned work.
+## Continuity
+A result is identified by its source revision, local differences and the checks that ran.
 
-Delegate only bounded disjoint tasks, at most two helpers, no helper cascade.
+```json
+{
+  "kind": "repository-map/v1",
+  "repository": "agentic-action-authority",
+  "stable_ref": "main",
+  "task_ref": "codex/*",
+  "grants": []
+}
+```
