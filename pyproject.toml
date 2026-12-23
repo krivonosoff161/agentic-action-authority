@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agentic-action-authority"
-version = "0.4.0"
+version = "0.5.0"
 description = "Exact-action operator approval with durable execution coordination and optional effect adapters"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -13,8 +13,8 @@ license-files = ["LICENSE", "NOTICE"]
 dependencies = ["cryptography==51.0.1"]
 
 [project.optional-dependencies]
-harness = ["agentic-security-harness==1.14.2"]
-agent-framework = ["agentic-security-harness==1.14.2", "agent-framework-core==1.23.0"]
+harness = ["agentic-security-harness==1.15.0"]
+agent-framework = ["agentic-security-harness==1.15.0", "agent-framework-core==1.23.0"]
 
 [project.scripts]
 action-authority-operator = "ash_action_authority.operator:main"

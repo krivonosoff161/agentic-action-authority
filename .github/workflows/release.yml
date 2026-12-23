@@ -12,7 +12,7 @@ on:
         default: verify
         required: true
       build_run:
-        description: Successful exact v0.4.0 tag-triggered checks.yml run
+        description: Successful exact v0.5.0 tag-triggered checks.yml run
         required: true
         type: string
       stage_run:
@@ -22,6 +22,7 @@ on:
 permissions:
   contents: read
   actions: read
+  attestations: read
 
 jobs:
   preflight:
@@ -42,10 +43,25 @@ jobs:
           BUILD_RUN: ${{ inputs.build_run }}
         run: |
           set -euo pipefail
-          test "$RELEASE_REF" = refs/tags/v0.4.0
+          test "$RELEASE_REF" = refs/tags/v0.5.0
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           git merge-base --is-ancestor HEAD origin/main
           python tools/release_gate.py check-build --sha "$GITHUB_SHA" --build-run "$BUILD_RUN"
+      - name: Verify the publicly released Harness dependency before publication
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python tools/check_harness_release.py --out "$RUNNER_TEMP/harness.txt" --source-out "$RUNNER_TEMP/harness-source.txt"
+          python -m pip download --no-cache-dir --no-deps --only-binary=:all: --require-hashes \
+            --index-url https://pypi.org/simple/ -r "$RUNNER_TEMP/harness.txt" --dest "$RUNNER_TEMP/harness-wheel"
+          gh attestation verify "$RUNNER_TEMP/harness-wheel/agentic_security_harness-1.15.0-py3-none-any.whl" \
+            --repo krivonosoff161/agentic-security-harness \
+            --signer-workflow krivonosoff161/agentic-security-harness/.github/workflows/release.yml \
+            --source-ref refs/tags/v1.15.0 --source-digest "$(cat "$RUNNER_TEMP/harness-source.txt")" \
+            --cert-oidc-issuer https://token.actions.githubusercontent.com \
+            --predicate-type https://slsa.dev/provenance/v1 --deny-self-hosted-runners
       - name: Require configured owner review and exact release tag
         if: inputs.mode == 'publish'
         env:
@@ -151,7 +167,7 @@ jobs:
           $indexDir = Join-Path $env:RUNNER_TEMP 'index-wheel'
           python (Join-Path $env:AUTHORITY_CHECKOUT 'tools/release_gate.py') index --sha $env:GITHUB_SHA --target $env:RELEASE_TARGET --wheel-dir $wheelDir --out $indexDir
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          $wheel = Join-Path $indexDir 'agentic_action_authority-0.4.0-py3-none-any.whl'
+          $wheel = Join-Path $indexDir 'agentic_action_authority-0.5.0-py3-none-any.whl'
           $venv = Join-Path $env:RUNNER_TEMP 'index-venv'
           python -m venv $venv
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

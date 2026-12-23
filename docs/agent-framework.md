@@ -1,10 +1,10 @@
 # Agent Framework: one declaration, one reviewed document
 
-The optional 0.4.0 adapter targets `agent-framework-core==1.23.0` and the
-Harness 1.14.2 writer. It does not patch Microsoft's SDK or add a
+The optional 0.5.0 adapter targets `agent-framework-core==1.23.0` and the
+Harness 1.15.0 writer. It does not patch Microsoft's SDK or add a
 general-purpose tool executor. It is absent from the 0.3.0 wheel. Check the
-[0.4.0 index entry](https://pypi.org/project/agentic-action-authority/0.4.0/)
-and [release evidence](https://github.com/krivonosoff161/agentic-action-authority/releases/tag/v0.4.0)
+[0.5.0 index entry](https://pypi.org/project/agentic-action-authority/0.5.0/)
+and [release evidence](https://github.com/krivonosoff161/agentic-action-authority/releases/tag/v0.5.0)
 before relying on an index installation.
 
 The useful boundary is small: the agent proposes a UTF-8 public document, the
@@ -119,7 +119,7 @@ Use Python 3.11 and a fresh virtual environment. After confirming the index
 and release evidence, install the optional extra:
 
 ```console
-python -m pip install "agentic-action-authority[agent-framework]==0.4.0"
+python -m pip install "agentic-action-authority[agent-framework]==0.5.0"
 python -m pip check
 ```
 
@@ -129,7 +129,7 @@ and install that checkout's wheel:
 ```console
 python -m pip --isolated install --index-url https://pypi.org/simple --require-hashes -r requirements/build.txt
 python -m build --no-isolation --wheel --outdir dist
-python -m pip --isolated install "./dist/agentic_action_authority-0.4.0-py3-none-any.whl[agent-framework]"
+python -m pip --isolated install "./dist/agentic_action_authority-0.5.0-py3-none-any.whl[agent-framework]"
 python examples/agent_framework_document.py
 ```
 

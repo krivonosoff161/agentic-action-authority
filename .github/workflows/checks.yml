@@ -5,11 +5,12 @@ on:
     branches: [main]
   push:
     branches: [main]
-    tags: [v0.1.0, v0.1.1, v0.2.0, v0.3.0, v0.4.0]
+    tags: [v0.1.0, v0.1.1, v0.2.0, v0.3.0, v0.4.0, v0.5.0]
   workflow_dispatch:
 
 permissions:
   contents: read
+  attestations: read
 
 jobs:
   build:
@@ -24,6 +25,21 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.11'
+      - name: Verify the publicly released Harness dependency on the exact revision
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python tools/check_harness_release.py --out "$RUNNER_TEMP/harness.txt" --source-out "$RUNNER_TEMP/harness-source.txt"
+          python -m pip download --no-cache-dir --no-deps --only-binary=:all: --require-hashes \
+            --index-url https://pypi.org/simple/ -r "$RUNNER_TEMP/harness.txt" --dest "$RUNNER_TEMP/harness-wheel"
+          gh attestation verify "$RUNNER_TEMP/harness-wheel/agentic_security_harness-1.15.0-py3-none-any.whl" \
+            --repo krivonosoff161/agentic-security-harness \
+            --signer-workflow krivonosoff161/agentic-security-harness/.github/workflows/release.yml \
+            --source-ref refs/tags/v1.15.0 --source-digest "$(cat "$RUNNER_TEMP/harness-source.txt")" \
+            --cert-oidc-issuer https://token.actions.githubusercontent.com \
+            --predicate-type https://slsa.dev/provenance/v1 --deny-self-hosted-runners
       - name: Check revision, lint and build
         shell: pwsh
         env:
@@ -33,6 +49,8 @@ jobs:
           python tools/check_public_tree.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python tools/release_gate.py self-test
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python tests/test_harness_release_gate.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip --isolated install --index-url https://pypi.org/simple --require-hashes -r requirements/build.txt -r requirements/lint.txt
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
