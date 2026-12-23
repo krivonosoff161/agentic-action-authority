@@ -5,12 +5,14 @@ from __future__ import annotations
 import argparse
 import base64
 import csv
+import email.parser
 import hashlib
 import importlib
 import importlib.metadata
 import io
 import json
 import platform
+import re
 import sys
 import zipfile
 from pathlib import Path
@@ -22,6 +24,28 @@ DIST = "agentic-action-authority"
 def _require(condition: bool, reason: str) -> None:
     if not condition:
         raise ValueError(reason)
+
+
+def check_description_links(description: str) -> None:
+    """Check inline Markdown link destinations used in the published description."""
+    targets = re.findall(r"\]\(([^)]+)\)", description)
+    _require(bool(targets), "wheel_description_links_missing")
+    _require(all(target.startswith(("https://", "#")) for target in targets),
+             "wheel_description_relative_link")
+
+
+def check_requires_dist(message) -> None:
+    """The wheel's actual base dependency and extras must match the release contract."""
+    expected = [
+        "cryptography==51.0.1",
+        'agentic-security-harness==1.15.0; extra == "harness"',
+        'agentic-security-harness==1.15.0; extra == "agent-framework"',
+        'agent-framework-core==1.23.0; extra == "agent-framework"',
+    ]
+    _require(sorted(message.get_all("Requires-Dist", [])) == sorted(expected),
+             "wheel_requires_dist_mismatch")
+    _require(sorted(message.get_all("Provides-Extra", [])) == ["agent-framework", "harness"],
+             "wheel_provides_extra_mismatch")
 
 
 def _installed(name: str) -> Path:
@@ -45,7 +69,7 @@ def check(wheel: Path, source: Path, *, with_harness: bool = False) -> dict:
         harness_version = None
     if with_harness:
         _installed("agentic_security_harness")
-        _require(harness_version == "1.14.2", "wrong_installed_harness_version")
+        _require(harness_version == "1.15.0", "wrong_installed_harness_version")
     else:
         _require(harness_version is None, "core_lane_must_not_have_harness_installed")
     source_files = sorted((source / "src" / PACKAGE).glob("*.py"))
@@ -75,6 +99,13 @@ def check(wheel: Path, source: Path, *, with_harness: bool = False) -> dict:
             digest = digest.decode("ascii").rstrip("=")
             _require(encoded == f"sha256={digest}" and length == str(len(data)),
                      "wheel_record_integrity_failed")
+        metadata = [name for name in members if name.endswith(".dist-info/METADATA")]
+        _require(len(metadata) == 1, "wheel_metadata_count_invalid")
+        message = email.parser.BytesParser().parsebytes(archive.read(metadata[0]))
+        _require(message.get("Description-Content-Type", "").startswith("text/markdown"),
+                 "wheel_description_type_invalid")
+        check_description_links(message.get_payload())
+        check_requires_dist(message)
         package_members = {name for name in members if name.startswith(f"{PACKAGE}/")}
         _require(package_members == expected_members, "wheel_source_members_differ")
         _require({path.name for path in installed.glob("*.py")}
@@ -123,6 +154,9 @@ def main() -> int:
             "wheel_source_members_differ", "installed_members_differ",
             "source_wheel_install_bytes_differ",
             "core_lane_must_not_have_harness_installed",
+            "wheel_metadata_count_invalid", "wheel_description_type_invalid",
+            "wheel_description_links_missing", "wheel_description_relative_link",
+            "wheel_requires_dist_mismatch", "wheel_provides_extra_mismatch",
         }
         result = {"schema": "action-authority-wheel-check-v1", "success": False,
                   "reason": known if known in reasons else "wheel_check_failed"}

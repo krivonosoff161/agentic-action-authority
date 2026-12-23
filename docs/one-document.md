@@ -1,7 +1,7 @@
 # One document, one approval, one attempt
 
 This guide uses the host-only execution route introduced in 0.3.0. Confirm the exact
-0.4.0 package is available and install it using the
+0.5.0 package is available with verified exact index bytes and install it using the
 [README route](../README.md#start-with-one-document).
 Version 0.1.1 does not have `DocumentHost` or the required fingerprint and
 host-repository setup flags. Existing 0.1.1 tasks are not automatically migrated;

@@ -18,16 +18,21 @@ From OUTSIDE the checkout, using absolute paths and new output destinations:
 ```
 
 The runner checks an explicit source/test/example inventory and installed imports.
-Version 0.4.0 expected counts per OS: core33, Harness112 (includes core, so
+Version 0.5.0 expected counts per OS: core33, Harness112 (includes core, so
 do not add it to core33), Agent Framework14. The framework extra includes
-Harness 1.14.2 and `agent-framework-core==1.23.0`. The published
+Harness 1.15.0 and `agent-framework-core==1.23.0`. Version 0.4.0 had the same
+counts but used Harness 1.14.2; do not combine environments or receipts. The published
 0.2.0 inventory remains core29/Harness93; 0.1.1 remains core28/Harness72.
 Do not relabel historical results.
 The 0.3.0 inventory adds four operator presentation/CLI checks, seven retained-execution facade
 checks, three spawned-process facade checks and five ordinary approval parity checks.
-These counts describe the expected 0.4.0 suites, not an actual result or an
+These counts describe the expected 0.5.0 suites, not an actual result or an
 update to an older wheel. No skipped/expected-failure test is accepted. Counts
 are bookkeeping, not a security score.
+
+The build-only Harness pin regression tests are separate from installed counts.
+The exact-revision build verifies the pinned public wheel digest and provenance
+on PRs, main, and release tags before building Authority.
 
 The wheel checker compares source, wheel RECORD and installed bytes. CI builds
 one wheel and installs those bytes on Windows/Linux in all three lanes per OS.

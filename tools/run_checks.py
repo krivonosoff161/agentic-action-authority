@@ -44,6 +44,8 @@ EXPECTED_SOURCE_FILES = frozenset(
 )
 EXPECTED_EXAMPLE_FILES = frozenset({"content_only_dispatch.py", "agent_framework_document.py"})
 FRAMEWORK_MODULES = frozenset({"test_agent_framework"})
+# This source-only unittest is invoked directly in the CI build job.
+BUILD_GATE_MODULES = frozenset({"test_harness_release_gate"})
 CORE_MODULES = frozenset({"test_core", "test_protocol", "test_operator"})
 # Updated only after reviewing the explicit test inventory.
 EXPECTED_TESTS = {"core": 33, "harness": 112, "agent-framework": 14}
@@ -103,7 +105,7 @@ def main() -> int:
         harness_version = None
     if args.suite != "core":
         imported["harness"] = _installed_module("agentic_security_harness")
-        if harness_version != "1.14.2":
+        if harness_version != "1.15.0":
             raise RuntimeError("wrong_installed_harness_version")
     elif harness_version is not None:
         raise RuntimeError("core_lane_must_not_have_harness_installed")
@@ -122,7 +124,7 @@ def main() -> int:
     tests = sorted((source / "tests").glob("test_*.py"))
     examples = sorted((source / "examples").glob("*.py"))
     if (
-        {path.stem for path in tests} != EXPECTED_MODULES | FRAMEWORK_MODULES
+        {path.stem for path in tests} != EXPECTED_MODULES | FRAMEWORK_MODULES | BUILD_GATE_MODULES
         or {path.name for path in files} != EXPECTED_SOURCE_FILES
         or {path.name for path in examples} != EXPECTED_EXAMPLE_FILES
     ):

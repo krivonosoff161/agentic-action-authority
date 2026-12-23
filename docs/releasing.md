@@ -6,16 +6,23 @@ rebuild a different wheel for another index.
 
 Before enabling publication, the owner must configure the `testpypi` and `pypi`
 GitHub environments: required reviewer `krivonosoff161`, custom deployment policy
-allowing only tags `v0.1.0`, `v0.1.1`, `v0.2.0`, `v0.3.0` (retained history) and `v0.4.0`
-(this release).
+allowing only tags `v0.1.0`, `v0.1.1`, `v0.2.0`, `v0.3.0`, `v0.4.0` (retained history) and `v0.5.0`
+(this version).
 Adding the new exact tag requires the owner's scoped approval; preserve prior
 entries and reviewer protections. Configure each index Trusted Publisher for this
 repository's `release.yml` and its matching environment. No API token is stored
 in this repository. Naming an environment in YAML does not create these controls;
 the release preflight checks live reviewer and exact-tag policy metadata.
 
+0. Verify the public Harness 1.15.0 wheel and tag provenance; record its exact
+   source and wheel hashes in `tools/harness-1.15.0-release.json`, update both
+   platform lock hashes, and independently validate the exact adapter pair.
+   PR and main checks reject an absent or mismatched pin before tagging;
+   the tag-triggered build and publication preflight reject it again.
 1. Merge the checked PR; wait for post-merge checks and Gitleaks.
-2. Tag that merged SHA `v0.4.0`. Wait for tag-triggered `checks.yml` AND Gitleaks.
+2. Tag that merged SHA `v0.5.0`. Wait for tag-triggered `checks.yml` AND Gitleaks.
+   Verify the version-pinned README links against the actual tag tree before
+   publication; until the tag exists, those URLs are not live documentation.
    The tag build makes one wheel and all six Linux/Windows core/Harness/Agent Framework lanes
    install that same artifact. Keep the build run ID and SHA-256.
 3. Dispatch `release.yml` ON THE TAG with `target=testpypi`, `mode=publish`, and
